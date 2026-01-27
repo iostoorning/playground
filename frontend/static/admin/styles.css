@@ -1,0 +1,6 @@
+.admin { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; }
+.admin h1 { margin-bottom: 10px }
+.admin label { display:block; margin:8px 0 }
+.admin input, .admin textarea { width:100%; padding:6px }
+.admin button { margin:6px 4px }
+.admin pre { background:#f4f4f4; padding:10px; border:1px solid #ddd }

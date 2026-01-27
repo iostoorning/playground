@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zalupe Auth Demo</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Zalupe — Регистрация / Вход</h1>
+
+      <div class="card">
+        <h2>Регистрация</h2>
+        <form id="register-form">
+          <label>Тип пользователя
+            <select id="reg-type">
+              <option value="customer">Заказчик</option>
+              <option value="driver">Водитель</option>
+            </select>
+          </label>
+          <label id="label-phone">Телефон (для заказчика)
+            <input id="reg-phone" />
+          </label>
+          <label>Имя / username
+            <input id="reg-username" />
+          </label>
+          <label>Пароль
+            <input id="reg-password" type="password" />
+          </label>
+          <button type="button" id="btn-register">Зарегистрироваться</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Вход</h2>
+        <form id="login-form">
+          <label>Тип пользователя
+            <select id="login-type">
+              <option value="customer">Заказчик</option>
+              <option value="driver">Водитель</option>
+            </select>
+          </label>
+          <label>Идентификатор (id или телефон / username)
+            <input id="login-identifier" />
+          </label>
+          <label>Пароль
+            <input id="login-password" type="password" />
+          </label>
+          <button type="button" id="btn-login">Войти</button>
+        </form>
+      </div>
+
+      <div id="result" class="card small"></div>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

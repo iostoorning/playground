@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin — Zalupe</title>
+    <link rel="stylesheet" href="/static/admin/styles.css" />
+  </head>
+  <body>
+    <div class="admin">
+      <h1>Admin Panel</h1>
+
+      <div id="login">
+        <h2>Login</h2>
+        <label>Username <input id="admin-user" value="admin" /></label>
+        <label>Password <input id="admin-pass" type="password" value="admin" /></label>
+        <button id="btn-login">Login</button>
+        <div id="login-msg"></div>
+      </div>
+
+      <div id="panel" style="display:none">
+        <button id="btn-logout">Logout</button>
+        <h2>Server Status</h2>
+        <pre id="status">Loading...</pre>
+
+        <h2>Tables</h2>
+        <div id="tables"></div>
+
+        <h2>SQL</h2>
+        <textarea id="sql" rows="6" cols="80">SELECT tablename FROM pg_tables WHERE schemaname='public';</textarea>
+        <br/>
+        <button id="btn-run">Run</button>
+        <pre id="sql-res"></pre>
+        
+        <h2>Create Tour</h2>
+        <div id="create-tour">
+          <label>Name <input id="tour-name" /></label>
+          <label>Path distance <input id="tour-distance" type="number" /></label>
+          <label>Description <input id="tour-desc" /></label>
+          <button id="btn-create-tour">Create Tour</button>
+          <div id="create-tour-msg"></div>
+        </div>
+      </div>
+    </div>
+    <script src="/static/admin/app.js"></script>
+  </body>
+</html>
