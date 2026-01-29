@@ -7,49 +7,82 @@
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
-    <div class="container">
-      <h1>Zalupe — Регистрация / Вход</h1>
+    <!-- Floating geometric shapes for abstract background -->
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
 
-      <div class="card">
-        <h2>Регистрация</h2>
+    <div class="page">
+      <header class="topbar">
+        <div class="title">
+          <h1>Zalupe — Регистрация / Вход</h1>
+          <p class="muted">Создайте аккаунт или войдите в систему</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2 class="section-title">Регистрация</h2>
         <form id="register-form">
-          <label>Тип пользователя
-            <select id="reg-type">
-              <option value="customer">Заказчик</option>
-              <option value="driver">Водитель</option>
-            </select>
-          </label>
-          <label id="label-phone">Телефон (для заказчика)
-            <input id="reg-phone" />
-          </label>
-          <label>Имя / username
-            <input id="reg-username" />
-          </label>
-          <label>Пароль
-            <input id="reg-password" type="password" />
-          </label>
-          <button type="button" id="btn-register">Зарегистрироваться</button>
+          <div class="row">
+            <label class="field">
+              <span>Тип пользователя</span>
+              <select id="reg-type">
+                <option value="customer">Заказчик</option>
+                <option value="driver">Водитель</option>
+              </select>
+            </label>
+            <label class="field" id="label-phone">
+              <span>Телефон (для заказчика)</span>
+              <input id="reg-phone" />
+            </label>
+          </div>
+          <div class="row">
+            <label class="field grow">
+              <span>Имя / username</span>
+              <input id="reg-username" />
+            </label>
+            <label class="field grow">
+              <span>Пароль</span>
+              <input id="reg-password" type="password" />
+            </label>
+          </div>
+          <div class="actions-row">
+            <button type="button" id="btn-register" class="btn primary">Зарегистрироваться</button>
+          </div>
         </form>
-      </div>
+      </section>
 
-      <div class="card">
-        <h2>Вход</h2>
+      <section class="card">
+        <h2 class="section-title">Вход</h2>
         <form id="login-form">
-          <label>Тип пользователя
-            <select id="login-type">
-              <option value="customer">Заказчик</option>
-              <option value="driver">Водитель</option>
-            </select>
+          <div class="row">
+            <label class="field">
+              <span>Тип пользователя</span>
+              <select id="login-type">
+                <option value="customer">Заказчик</option>
+                <option value="driver">Водитель</option>
+              </select>
+            </label>
+            <label class="field grow">
+              <span>Идентификатор (id или телефон / username)</span>
+              <input id="login-identifier" />
+            </label>
+          </div>
+          <div class="row">
+            <label class="field grow">
+              <span>Пароль</span>
+              <input id="login-password" type="password" />
+            </label>
+          </div>
+          <label>
+            <input id="login-remember" type="checkbox" checked />
+            Запомнить аккаунт
           </label>
-          <label>Идентификатор (id или телефон / username)
-            <input id="login-identifier" />
-          </label>
-          <label>Пароль
-            <input id="login-password" type="password" />
-          </label>
-          <button type="button" id="btn-login">Войти</button>
+          <div class="actions-row">
+            <button type="button" id="btn-login" class="btn primary">Войти</button>
+          </div>
         </form>
-      </div>
+      </section>
 
       <div id="result" class="card small"></div>
     </div>

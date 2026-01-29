@@ -1,90 +1,187 @@
-const login = async () => {
-  const user = document.getElementById('admin-user').value;
-  const pass = document.getElementById('admin-pass').value;
-  const fd = new FormData();
-  fd.append('username', user);
-  fd.append('password', pass);
-  const res = await fetch('/admin/login', { method: 'POST', body: fd });
+const el = (id) => document.getElementById(id)
+
+function setMsg(id, text, kind) {
+  const n = el(id)
+  if (!n) return
+  n.textContent = text || ''
+  n.className = 'msg' + (kind ? ' ' + kind : '')
+}
+
+function getToken() {
+  return localStorage.getItem('admin_token')
+}
+
+function setToken(t) {
+  localStorage.setItem('admin_token', t)
+}
+
+function clearToken() {
+  localStorage.removeItem('admin_token')
+}
+
+async function authFetch(url, opts = {}) {
+  const token = getToken()
+  const headers = Object.assign({}, opts.headers || {}, { Authorization: 'Bearer ' + token })
+  return fetch(url, Object.assign({}, opts, { headers }))
+}
+
+async function login() {
+  setMsg('login-msg', '', '')
+  const user = el('admin-user').value
+  const pass = el('admin-pass').value
+  const fd = new FormData()
+  fd.append('username', user)
+  fd.append('password', pass)
+
+  const res = await fetch('/admin/login', { method: 'POST', body: fd })
   if (!res.ok) {
-    document.getElementById('login-msg').innerText = 'Login failed';
-    return;
+    setMsg('login-msg', 'Login failed', 'err')
+    return
   }
-  const j = await res.json();
-  localStorage.setItem('admin_token', j.access_token);
-  showPanel();
-};
+  const j = await res.json()
+  setToken(j.access_token)
+  await showPanel()
+}
 
-const showPanel = async () => {
-  const token = localStorage.getItem('admin_token');
-  if (!token) return;
-  document.getElementById('login').style.display = 'none';
-  document.getElementById('panel').style.display = 'block';
-  await loadStatus();
-  await loadTables();
-};
+function logout() {
+  clearToken()
+  el('panel').style.display = 'none'
+  el('login').style.display = 'block'
+  el('btn-logout').style.display = 'none'
+}
 
-const logout = () => {
-  localStorage.removeItem('admin_token');
-  document.getElementById('panel').style.display = 'none';
-  document.getElementById('login').style.display = 'block';
-};
+async function showPanel() {
+  const token = getToken()
+  if (!token) return
 
-const authFetch = (url, opts={}) => {
-  const token = localStorage.getItem('admin_token');
-  opts.headers = Object.assign(opts.headers || {}, { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' });
-  return fetch(url, opts);
-};
+  el('login').style.display = 'none'
+  el('panel').style.display = 'block'
+  el('btn-logout').style.display = 'inline-block'
 
-const loadStatus = async () => {
-  const res = await authFetch('/admin/status');
-  if (!res.ok) { document.getElementById('status').innerText = 'Error'; return; }
-  const j = await res.json();
-  document.getElementById('status').innerText = JSON.stringify(j, null, 2);
-};
+  await Promise.allSettled([loadStatus(), loadTables()])
+}
 
-const loadTables = async () => {
-  const res = await authFetch('/admin/db/tables');
-  if (!res.ok) { document.getElementById('tables').innerText = 'Error'; return; }
-  const j = await res.json();
-  const container = document.getElementById('tables');
-  container.innerHTML = '';
-  j.forEach(t => {
-    const b = document.createElement('button');
-    b.innerText = t;
+function renderStatusCards(j) {
+  const c = el('status-cards')
+  c.innerHTML = ''
+
+  const items = [
+    { k: 'Время работы', v: formatUptime(j.uptime_seconds), icon: '⏱️', desc: 'секунд' },
+    { k: 'Водители', v: j.drivers, icon: '🚗', desc: 'зарегистрировано' },
+    { k: 'Клиенты', v: j.customers, icon: '👥', desc: 'активных' },
+    { k: 'Активные туры', v: j.active_tours, icon: '🎯', desc: 'в процессе' },
+    { k: 'Токены', v: j.tokens, icon: '🔑', desc: 'активных сессий' },
+  ]
+
+  items.forEach((it) => {
+    const d = document.createElement('div')
+    d.className = 'metric-card'
+    d.innerHTML = `
+      <div class="metric-icon">${it.icon}</div>
+      <div class="metric-content">
+        <div class="metric-value">${it.v ?? '—'}</div>
+        <div class="metric-label">${it.k}</div>
+        <div class="metric-desc">${it.desc}</div>
+      </div>
+    `
+    c.appendChild(d)
+  })
+}
+
+function formatUptime(seconds) {
+  if (!seconds) return '0'
+
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  const secs = seconds % 60
+
+  if (hours > 0) {
+    return `${hours}ч ${minutes}м`
+  } else if (minutes > 0) {
+    return `${minutes}м ${secs}с`
+  } else {
+    return `${secs}с`
+  }
+}
+
+async function loadStatus() {
+  const res = await authFetch('/admin/status')
+  if (!res.ok) {
+    el('status').innerText = 'Error'
+    el('status-cards').innerText = 'Error'
+    return
+  }
+  const j = await res.json()
+  renderStatusCards(j)
+  el('status').innerText = JSON.stringify(j, null, 2)
+}
+
+async function loadTables() {
+  const res = await authFetch('/admin/db/tables')
+  const container = el('tables')
+  if (!res.ok) {
+    container.innerText = 'Error'
+    return
+  }
+  const j = await res.json()
+  container.innerHTML = ''
+  j.forEach((t) => {
+    const b = document.createElement('button')
+    b.className = 'pill'
+    b.innerText = t
     b.onclick = async () => {
-      const r = await authFetch('/admin/db/' + encodeURIComponent(t) + '?limit=50');
-      const jr = await r.json();
-      document.getElementById('sql-res').innerText = JSON.stringify(jr, null, 2);
-    };
-    container.appendChild(b);
-  });
-};
+      setMsg('create-tour-msg', '', '')
+      const r = await authFetch('/admin/db/' + encodeURIComponent(t) + '?limit=50')
+      const jr = await r.json()
+      el('sql-res').innerText = JSON.stringify(jr, null, 2)
+    }
+    container.appendChild(b)
+  })
+}
 
-const runSql = async () => {
-  const sql = document.getElementById('sql').value;
-  const res = await authFetch('/admin/query', { method: 'POST', body: JSON.stringify({ sql }) });
-  const j = await res.json();
-  document.getElementById('sql-res').innerText = JSON.stringify(j, null, 2);
-};
+async function runSql() {
+  const sql = el('sql').value
+  const res = await authFetch('/admin/query', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql }),
+  })
+  const j = await res.json()
+  el('sql-res').innerText = JSON.stringify(j, null, 2)
+}
 
-document.getElementById('btn-login').onclick = login;
-document.getElementById('btn-logout').onclick = logout;
-document.getElementById('btn-run').onclick = runSql;
+async function createTour() {
+  setMsg('create-tour-msg', '', '')
 
-const createTour = async () => {
-  const name = document.getElementById('tour-name').value;
-  const distance = document.getElementById('tour-distance').value;
-  const desc = document.getElementById('tour-desc').value;
-  const res = await authFetch('/admin/tours', { method: 'POST', body: new URLSearchParams({ name, path_distance: distance, description: desc }) });
+  const name = el('tour-name').value
+  const distance = el('tour-distance').value
+  const desc = el('tour-desc').value
+
+  const body = new URLSearchParams({
+    name,
+    path_distance: distance,
+    description: desc,
+  })
+
+  const res = await authFetch('/admin/tours', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  })
+
   if (!res.ok) {
-    document.getElementById('create-tour-msg').innerText = 'Create failed';
-    return;
+    setMsg('create-tour-msg', 'Create failed: ' + (await res.text()), 'err')
+    return
   }
-  const j = await res.json();
-  document.getElementById('create-tour-msg').innerText = 'Created tour id=' + j.tour_id;
-  await loadTables();
-};
 
-document.getElementById('btn-create-tour').onclick = createTour;
+  const j = await res.json()
+  setMsg('create-tour-msg', 'Создан тур id=' + j.tour_id, 'ok')
+  await loadTables()
+}
 
-showPanel();
+el('btn-login').onclick = login
+el('btn-logout').onclick = logout
+el('btn-run').onclick = runSql
+el('btn-create-tour').onclick = createTour
+
+showPanel()

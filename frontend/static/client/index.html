@@ -1,21 +1,65 @@
 <!doctype html>
-<html>
+<html lang="ru">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Client — Zalupe</title>
+    <title>Заказчик — Zalupe</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <link rel="stylesheet" href="/static/client/styles.css" />
     <link rel="stylesheet" href="/static/client/styles.css" />
   </head>
   <body>
-    <div class="client">
-      <h1>Available Offers</h1>
-      <div id="offers">Loading...</div>
-      <h2>Book Offer</h2>
-      <label>Offer ID <input id="book-offer-id" /></label>
-      <label>Customer ID <input id="book-customer-id" /></label>
-      <button id="btn-book">Book</button>
-      <div id="book-msg"></div>
+    <!-- Floating geometric shapes for abstract background -->
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="page">
+      <header class="topbar">
+        <div class="title">
+          <h1>Туры и предложения</h1>
+          <p class="muted">Выберите предложение и забронируйте место.</p>
+        </div>
+
+        <div class="actions">
+          <button id="btn-refresh" type="button" class="btn secondary">Обновить</button>
+          <button id="btn-logout" type="button" class="btn danger">Выйти</button>
+        </div>
+      </header>
+
+      <section class="card controls">
+        <div class="row">
+          <label class="field">
+            <span>ID заказчика</span>
+            <input id="customer-id" placeholder="например 1" />
+          </label>
+
+          <label class="field grow">
+            <span>Поиск</span>
+            <input id="filter" placeholder="название тура / место встречи" />
+          </label>
+
+          <label class="field">
+            <span>Сортировка</span>
+            <select id="sort">
+              <option value="newest">Сначала новые</option>
+              <option value="price_asc">Цена ↑</option>
+              <option value="price_desc">Цена ↓</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="msg" class="msg" aria-live="polite"></div>
+      </section>
+
+      <main>
+        <div id="offers" class="offers-grid" aria-live="polite">Loading...</div>
+        <div id="empty" class="card empty" style="display:none">
+          <h2>Пока нет предложений</h2>
+          <p class="muted">Водитель должен создать оффер для тура. Можешь нажать «Обновить» чуть позже.</p>
+        </div>
+      </main>
     </div>
+
     <script src="/static/client/app.js"></script>
   </body>
 </html>
