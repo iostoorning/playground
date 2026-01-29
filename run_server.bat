@@ -1,5 +1,5 @@
 @echo off
-REM run_server.bat - start the FastAPI server using Uvicorn
+REM run_server.bat - start the FastAPI server using Uvicorn from root directory
 setlocal
 
 if not defined DATABASE_URL (
@@ -17,6 +17,7 @@ if not defined DATABASE_URL (
 
 echo Using DATABASE_URL=%DATABASE_URL%
 
+echo Starting server with auto-reload...
 python -m uvicorn server:app --host 0.0.0.0 --port 8000 --reload
 
 endlocal
